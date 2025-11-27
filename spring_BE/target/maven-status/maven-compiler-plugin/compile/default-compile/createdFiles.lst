@@ -1,0 +1,5 @@
+com\example\demo\repository\PlaceRepository.class
+com\example\demo\DemoApplication.class
+com\example\demo\controller\PlaceController.class
+com\example\demo\model\Place.class
+com\example\demo\model\Place$PlaceBuilder.class
