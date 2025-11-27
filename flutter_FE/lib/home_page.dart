@@ -8,221 +8,255 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late Future<List<Place>> futurePlaces;
+  List<Place> allPlaces = [];
+  List<Place> displayedPlaces = [];
+
+  String searchText = "";
+  String selectedFilter = "All";
+  int selectedIndex = 0; // BottomNavigationBar index
 
   @override
   void initState() {
     super.initState();
 
-    // Dữ liệu cục bộ để hiển thị chắc chắn trên Web
     futurePlaces = Future.delayed(Duration(seconds: 1), () {
       return [
         Place(
           id: 1,
-          name: "Eiffel Tower",
-          imageUrl: "https://cms.junglebosstours.com/assets/7c680225-77ed-4bdb-a4a8-93c5f39f29dc?format=webp",
-          description: "Famous landmark in Paris",
-          rating: 4.7,
+          name: "Santorini",
+          imageUrl: "https://images.pexels.com/photos/3601426/pexels-photo-3601426.jpeg?auto=compress",
+          description: "Hotels",
+          rating: 4.9,
         ),
         Place(
           id: 2,
-          name: "Colosseum",
-          imageUrl: "https://nld.mediacdn.vn/291774122806476800/2024/7/20/a2-1721447716223479677828.png",
-          description: "Historic amphitheater in Rome",
-          rating: 4.5,
+          name: "Bali Beach",
+          imageUrl: "https://images.pexels.com/photos/2583852/pexels-photo-2583852.jpeg?auto=compress",
+          description: "Flights",
+          rating: 4.8,
         ),
         Place(
-          id: 999,
-          name: "New Place 1",
-          imageUrl: "https://cms.junglebosstours.com/assets/7c680225-77ed-4bdb-a4a8-93c5f39f29dc?format=webp",
-          description: "A newly added place",
-          rating: 4.2,
+          id: 3,
+          name: "Kyoto Temple",
+          imageUrl: "https://images.pexels.com/photos/462355/pexels-photo-462355.jpeg?auto=compress",
+          description: "Hotels",
+          rating: 4.7,
         ),
         Place(
-          id: 1000,
-          name: "New Place 2",
-          imageUrl: "https://nld.mediacdn.vn/291774122806476800/2024/7/20/a2-1721447716223479677828.png",
-          description: "Another newly added place",
-          rating: 4.5,
+          id: 4,
+          name: "Swiss Alps",
+          imageUrl: "https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress",
+          description: "Flights",
+          rating: 4.9,
         ),
       ];
+    }).then((data) {
+      allPlaces = data;
+      displayedPlaces = data;
+      return data;
     });
+  }
+
+  void applyFilters() {
+    List<Place> filtered = allPlaces;
+
+    if (selectedFilter != "All") {
+      filtered = filtered.where((p) => p.description == selectedFilter).toList();
+    }
+
+    if (searchText.isNotEmpty) {
+      filtered = filtered.where((p) => p.name.toLowerCase().contains(searchText.toLowerCase())).toList();
+    }
+
+    setState(() => displayedPlaces = filtered);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: BottomNavigationBar(
+        currentIndex: selectedIndex,
+        onTap: (index) {
+          setState(() {
+            selectedIndex = index;
+          });
+        },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-          BottomNavigationBarItem(icon: Icon(Icons.card_travel), label: 'Bookings'),
+          BottomNavigationBarItem(icon: Icon(Icons.card_travel), label: 'Trips'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
-        selectedItemColor: Colors.purple,
+        selectedItemColor: Colors.blueAccent,
         unselectedItemColor: Colors.grey,
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.purple, Colors.deepPurpleAccent],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hi Guy!',
-                    style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Where are you going next?',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                  SizedBox(height: 16),
-                  // Search bar
-                  TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Search your destination',
-                      prefixIcon: Icon(Icons.search),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  // Tabs
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildTab('Hotels', Colors.orange[100]!, Icons.hotel),
-                      _buildTab('Flights', Colors.pink[100]!, Icons.flight),
-                      _buildTab('All', Colors.cyan[100]!, Icons.all_inclusive),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            SizedBox(height: 16),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Text(
-                'Popular Destinations',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-              ),
-            ),
-
-            SizedBox(height: 8),
-
-            // Popular Destinations
-            Expanded(
-              child: FutureBuilder<List<Place>>(
-                future: futurePlaces,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting)
-                    return Center(child: CircularProgressIndicator());
-
-                  if (!snapshot.hasData || snapshot.data!.isEmpty)
-                    return Center(child: Text("No data"));
-
-                  final places = snapshot.data!;
-                  return GridView.builder(
-                    padding: EdgeInsets.all(16),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.8,
-                    ),
-                    itemCount: places.length,
-                    itemBuilder: (context, i) {
-                      var p = places[i];
-                      return _buildDestinationCard(p);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+      body: IndexedStack(
+        index: selectedIndex,
+        children: [
+          // Home Tab
+          _buildHomeTab(),
+          Center(child: Text("Search Page", style: TextStyle(fontSize: 22))),
+          Center(child: Text("Trips Page", style: TextStyle(fontSize: 22))),
+          Center(child: Text("Profile Page", style: TextStyle(fontSize: 22))),
+        ],
       ),
     );
   }
 
-  Widget _buildTab(String label, Color color, IconData icon) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
+  Widget _buildHomeTab() {
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18),
-          SizedBox(width: 8),
-          Text(label),
+          // HEADER
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [Colors.blueAccent, Colors.lightBlueAccent]),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Hello Traveler!",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    )),
+                SizedBox(height: 6),
+                Text("Where do you want to explore today?",
+                    style: TextStyle(color: Colors.white70)),
+                SizedBox(height: 16),
+                // SEARCH BAR
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: TextField(
+                    onChanged: (value) {
+                      searchText = value;
+                      applyFilters();
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search destination...',
+                      prefixIcon: Icon(Icons.search, color: Colors.blueAccent),
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16),
+                // FILTER TABS
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildTab("Hotels", Colors.orange),
+                    _buildTab("Flights", Colors.green),
+                    _buildTab("All", Colors.blueAccent),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 12),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              "Popular Destinations",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+          ),
+          SizedBox(height: 8),
+          Expanded(
+            child: FutureBuilder(
+              future: futurePlaces,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  return Center(child: CircularProgressIndicator());
+
+                if (displayedPlaces.isEmpty)
+                  return Center(child: Text("No results found"));
+
+                return GridView.builder(
+                  padding: EdgeInsets.all(16),
+                  itemCount: displayedPlaces.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.72,
+                  ),
+                  itemBuilder: (context, i) {
+                    return _buildDestinationCard(displayedPlaces[i]);
+                  },
+                );
+              },
+            ),
+          )
         ],
+      ),
+    );
+  }
+
+  Widget _buildTab(String label, Color color) {
+    final bool isActive = (selectedFilter == label);
+
+    return GestureDetector(
+      onTap: () {
+        selectedFilter = label;
+        applyFilters();
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+        decoration: BoxDecoration(
+          color: isActive ? color.withOpacity(0.8) : color.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isActive ? Colors.white : color,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildDestinationCard(Place place) {
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            place.imageUrl,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-          ),
-        ),
-        Positioned(
-          top: 8,
-          right: 8,
-          child: Icon(Icons.favorite, color: Colors.red),
-        ),
-        Positioned(
-          bottom: 8,
-          left: 8,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Stack(
+        children: [
+          Image.network(place.imageUrl,
+              fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+          Container(
             decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(8),
+              gradient: LinearGradient(
+                colors: [Colors.black.withOpacity(0.1), Colors.black.withOpacity(0.6)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
             ),
+          ),
+          Positioned(
+            bottom: 8,
+            left: 8,
             child: Row(
               children: [
-                Flexible(
-                  child: Text(
-                    place.name,
-                    style: TextStyle(color: Colors.white),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                Text(
+                  place.name,
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                 ),
-                SizedBox(width: 4),
+                SizedBox(width: 6),
                 Icon(Icons.star, color: Colors.yellow, size: 16),
-                Text('${place.rating.toStringAsFixed(1)}', style: TextStyle(color: Colors.white)),
+                Text(place.rating.toStringAsFixed(1), style: TextStyle(color: Colors.white)),
               ],
             ),
-          ),
-        ),
-      ],
+          )
+        ],
+      ),
     );
   }
 }
